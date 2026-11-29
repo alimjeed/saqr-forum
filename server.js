@@ -454,7 +454,8 @@ app.get('/api/notifications', async (req, res) => {
 
 app.use((error, req, res, next) => {
   console.error('Server error:', error.message);
-  res.status(400).json({message:error.message || 'حدث خطأ في الطلب'});
+  if (res.headersSent) return next(error);
+  res.status(500).json({message:'حدث خطأ في الخادم'});
 });
 
 const PORT = process.env.PORT || 3000;
