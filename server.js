@@ -16,7 +16,18 @@ const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SECRET_KEY
 );
-
+console.log('فحص إعدادات Supabase:', {
+  urlExists: Boolean(process.env.SUPABASE_URL),
+  databaseUrlExists: Boolean(process.env.SUPABASE_DATABASE_URL),
+  databaseUrlValid: (() => {
+    try {
+      new URL(process.env.SUPABASE_DATABASE_URL);
+      return true;
+    } catch {
+      return false;
+    }
+  })()
+});
 const pgPool = new Pool({
   connectionString: process.env.SUPABASE_DATABASE_URL.split('?')[0],
   ssl: {
