@@ -452,6 +452,28 @@ app.get('/api/notifications', async (req, res) => {
   }
 });
 
+
+app.patch('/api/notifications/read', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message:'سجل الدخول أولاً'});
+    }
+
+    const { error } = await supabase
+      .from('notifications')
+      .update({is_read: true})
+      .eq('username', req.session.username)
+      .eq('is_read', false);
+
+    if (error) throw error;
+
+    res.json({message:'تم تحديد الإشعارات كمقروءة'});
+  } catch (error) {
+    console.error('Mark notifications read error:', error.message);
+    res.status(500).json({message:'تعذر تحديث الإشعارات'});
+  }
+});
+
 app.use((error, req, res, next) => {
   console.error('Server error:', error.message);
   if (res.headersSent) return next(error);

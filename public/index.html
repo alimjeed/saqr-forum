@@ -150,6 +150,18 @@ document.getElementById('notificationsButton').addEventListener('click', async (
   panel.hidden = !panel.hidden;
 
   if (!panel.hidden) {
+    try {
+      const response = await fetch('/api/notifications/read', {
+        method: 'PATCH'
+      });
+
+      if (!response.ok) {
+        console.error('تعذر تحديد الإشعارات كمقروءة');
+      }
+    } catch (error) {
+      console.error('Notification read error:', error);
+    }
+
     await loadNotifications();
     await updateNotificationCount();
   }
