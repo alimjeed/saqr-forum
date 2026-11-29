@@ -114,6 +114,21 @@
 document.getElementById('authMessage').textContent = 'اختبار: JavaScript يعمل';
 const message = document.getElementById('message');
 
+async function updateNotificationCount() {
+  const button = document.getElementById('notificationsButton');
+  try {
+    const response = await fetch('/api/notifications');
+    if (!response.ok) return;
+    const notifications = await response.json();
+    const unread = notifications.filter(item => !item.read).length;
+    button.textContent = unread
+      ? '🔔 إشعاراتي (' + unread + ')'
+      : '🔔 إشعاراتي';
+  } catch (error) {
+    console.error('Notification count error:', error);
+  }
+}
+
 async function loadNotifications() {
   const list = document.getElementById('notificationsList');
 
@@ -153,6 +168,7 @@ document.getElementById('notificationsButton').addEventListener('click', async (
 
   if (!panel.hidden) {
     await loadNotifications();
+    await updateNotificationCount();
   }
 });
 
