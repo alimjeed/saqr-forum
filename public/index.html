@@ -5,51 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الصقر المغوار</title>
 <link rel="stylesheet" href="/style.css">
-<style>
-.posts-area {
-  max-width: 700px;
-  margin: 25px auto;
-  padding: 15px;
-}
-.post-box, .post {
-  background: #1e293b;
-  color: white;
-  padding: 18px;
-  margin-bottom: 18px;
-  border-radius: 14px;
-}
-.post-box input, .post-box textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  margin: 10px 0;
-  border: 0;
-  border-radius: 9px;
-  font-size: 16px;
-}
-.post-box textarea {
-  min-height: 120px;
-}
-.post-box button {
-  width: 100%;
-  padding: 14px;
-  background: #d69e24;
-  border: 0;
-  border-radius: 9px;
-  font-size: 17px;
-  cursor: pointer;
-}
-.post small {
-  color: #f5c542;
-}
-</style>
+
 </head>
 <body>
 
-<header class="header">
-<h1>🦅 الصقر المغوار</h1>
-<p>منتدى المعرفة والأصدقاء</p>
+<header class="header" id="top">
+  <div class="brand-mark">🦅</div>
+  <h1>الصقر المغوار</h1>
+  <p>منتدى المعرفة والأصدقاء</p>
+  <div class="header-slogan">⭐ معاً .. نرتقي بالمعرفة ونبني صداقات أجمل ⭐</div>
 </header>
+
+<nav class="main-nav">
+  <a href="#top">🏠 الرئيسية</a>
+  <a href="#postForm">✍️ اكتب موضوعاً</a>
+  <a href="#posts">📚 مواضيع الأعضاء</a>
+  <a href="#notifications">🔔 الإشعارات</a>
+</nav>
 
 <main class="welcome">
 
@@ -80,11 +52,22 @@
 <div id="member" hidden>
 <h2>أهلاً بك يا <span id="memberName"></span> 🦅</h2>
 
-<button id="notificationsButton" type="button">🔔 إشعاراتي</button>
-<div id="notifications" hidden style="background:#1e293b;color:white;padding:15px;margin:15px auto;border-radius:12px;max-width:700px">
-  <h3>🔔 الإشعارات</h3>
-  <div id="notificationsList">جاري تحميل الإشعارات...</div>
-</div>
+<aside class="forum-sidebar">
+  <div class="sidebar-card">
+    <h3>🦅 مساحة العضو</h3>
+    <p>أهلاً بك في مجتمع الصقر المغوار.</p>
+    <a href="#postForm">✍️ اكتب موضوعاً جديداً</a>
+    <a href="#posts">📚 تصفح المواضيع</a>
+  </div>
+
+  <div class="sidebar-card notification-card">
+    <h3>🔔 مركز الإشعارات</h3>
+    <button id="notificationsButton" type="button">🔔 إشعاراتي</button>
+    <div id="notifications" hidden>
+      <div id="notificationsList">جاري تحميل الإشعارات...</div>
+    </div>
+  </div>
+</aside>
 
 
 
@@ -191,6 +174,7 @@ async function checkLogin() {
 
 function renderComments(post, box) {
   const section = document.createElement('section');
+  section.className = 'comment-section';
   const heading = document.createElement('h4');
   heading.textContent = '💬 التعليقات';
   section.appendChild(heading);
@@ -199,10 +183,13 @@ function renderComments(post, box) {
 
   comments.forEach(comment => {
     const item = document.createElement('p');
+    item.className = 'comment-item';
     const author = document.createElement('strong');
+    author.className = 'comment-author';
     author.textContent = comment.username + ': ';
     item.append(author, document.createTextNode(comment.content));
     const date = document.createElement('small');
+    date.className = 'comment-date';
     date.textContent = ' — ' + new Date(comment.date).toLocaleString('ar-IQ');
     item.appendChild(date);
     section.appendChild(item);
