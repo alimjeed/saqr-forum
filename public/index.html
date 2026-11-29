@@ -288,7 +288,12 @@ async function loadPosts() {
         }
       });
 
-      box.append(title, content, author, date, likeButton);
+      const likesNames = document.createElement('small');
+      likesNames.textContent = post.likes.length
+        ? 'أعجب بهذا الموضوع: ' + post.likes.join('، ')
+        : 'لا توجد إعجابات بعد';
+
+      box.append(title, content, author, date, likeButton, likesNames);
       renderComments(post, box);
       area.appendChild(box);
     });
