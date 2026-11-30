@@ -2101,3 +2101,95 @@ body.theme-dark #notifications {
   min-width: 0;
   max-width: 100%;
 }
+
+/* إصلاح عرض رأس المنتدى الملكي على جميع الشاشات */
+.header {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.royal-banner-wrap {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  margin: 0;
+}
+
+.header .royal-banner-image {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  height: auto !important;
+  max-height: none;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+/* إعادة عدادات الزوار إلى ترتيب الصفحة الطبيعي */
+#visitorCounters {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: min(100% - 24px, 700px);
+  margin: 14px auto 20px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  direction: rtl;
+}
+
+.visitor-counter {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  #visitorCounters {
+    width: calc(100% - 20px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* الترتيب المطلوب للملف الشخصي */
+@media (max-width: 1100px) {
+  #member:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+    direction: rtl;
+    align-items: start;
+  }
+
+  #member > .profile-avatar-box:nth-child(2) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #member > .profile-avatar-box:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #member > h2 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: center;
+  }
+
+  #member > .forum-sidebar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  #member > .posts-area {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  #member > #logout {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+}
