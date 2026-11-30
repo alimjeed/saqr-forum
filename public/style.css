@@ -880,3 +880,1224 @@ html {
 #notificationsList strong {
   color: #ffe39a !important;
 }
+
+/* الشعار الملكي للصقر المغوار */
+.royal-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 28px);
+  width: 100%;
+  margin: 8px auto 12px;
+}
+
+.brand-title {
+  position: relative;
+  padding-top: 28px;
+}
+
+.brand-title h1 {
+  margin: 5px 0 10px;
+  color: #ffdc78;
+  font-size: clamp(30px, 6vw, 48px);
+  text-shadow: 2px 3px 5px #000, 0 0 18px #d99b24;
+}
+
+.brand-crown {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32px;
+  filter: drop-shadow(0 3px 5px #0009);
+  animation: crownGlow 3s ease-in-out infinite;
+}
+
+.brand-wing {
+  display: inline-block;
+  font-size: clamp(35px, 7vw, 65px);
+  filter: drop-shadow(0 4px 7px #0009);
+  animation: wingFloat 3s ease-in-out infinite;
+}
+
+.brand-wing:first-child {
+  transform: scaleX(-1);
+}
+
+.brand-wing:last-child {
+  animation-delay: 1.5s;
+}
+
+@keyframes crownGlow {
+  50% {
+    filter: drop-shadow(0 0 12px #ffd45c);
+  }
+}
+
+@keyframes wingFloat {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .royal-brand {
+    gap: 5px;
+  }
+
+  .brand-wing {
+    font-size: 32px;
+  }
+
+  .brand-crown {
+    font-size: 27px;
+  }
+
+  .brand-title h1 {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+}
+
+/* رأس المنتدى الملكي */
+.header {
+  padding: 0;
+  min-height: 0;
+  background: #03152b;
+  overflow: hidden;
+}
+
+.header .royal-banner-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .header .royal-banner-image {
+    max-height: none;
+  }
+}
+
+/* أيقونات الجانب الملكي */
+.royal-banner-wrap {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.royal-side-icons {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 5;
+  line-height: normal;
+}
+
+.royal-side-icons a,
+.royal-side-icons button {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d9b45b;
+  border-radius: 12px;
+  background: rgba(3, 21, 43, 0.88);
+  color: #f5d77e;
+  font-size: 23px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.35);
+  transition: 0.2s ease;
+}
+
+.royal-side-icons a:hover,
+.royal-side-icons button:hover {
+  background: #d9b45b;
+  color: #03152b;
+  transform: scale(1.08);
+}
+
+@media (max-width: 600px) {
+  .royal-side-icons {
+    right: 6px;
+    gap: 7px;
+  }
+
+  .royal-side-icons a,
+  .royal-side-icons button {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    border-radius: 9px;
+  }
+}
+
+/* لوحة الإعدادات الملكية */
+.royal-settings-panel {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 10;
+  width: 230px;
+  padding: 16px;
+  border: 1px solid #d9b45b;
+  border-radius: 14px;
+  background: rgba(3, 21, 43, 0.97);
+  color: #f5d77e;
+  line-height: 1.7;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+.royal-settings-panel h3 {
+  margin-top: 0;
+  color: #f5d77e;
+}
+
+.royal-settings-panel button {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px;
+  border: 1px solid #d9b45b;
+  border-radius: 8px;
+  background: #102b49;
+  color: #f5d77e;
+  cursor: pointer;
+}
+
+.royal-settings-panel[hidden] {
+  display: none;
+}
+
+
+/* المظهر الليلي */
+body.theme-dark {
+  background: #071426;
+  color: #e8edf5;
+}
+
+body.theme-dark .welcome,
+body.theme-dark .post-box,
+body.theme-dark .sidebar-card {
+  background: #10243b;
+  color: #e8edf5;
+}
+
+body.theme-dark h2,
+body.theme-dark h3,
+body.theme-dark p {
+  color: inherit;
+}
+
+body.theme-dark .main-nav {
+  background: #03152b;
+}
+
+body.theme-dark input,
+body.theme-dark textarea {
+  background: #182d45;
+  color: #ffffff;
+  border-color: #b89548;
+}
+
+body.theme-dark .royal-settings-panel {
+  background: #03152b;
+}
+
+/* الصور الشخصية للأعضاء */
+.profile-avatar-box {
+  margin: 18px auto;
+  padding: 16px;
+  max-width: 360px;
+  text-align: center;
+  border: 1px solid #d9b45b;
+  border-radius: 14px;
+  background: rgba(217,180,91,.08);
+}
+
+#currentAvatar {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 12px auto;
+  object-fit: cover;
+  border: 3px solid #d9b45b;
+  border-radius: 50%;
+}
+
+#currentAvatar[hidden] {
+  display: none;
+}
+
+.inline-avatar {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  border: 2px solid #d9b45b;
+}
+
+body.theme-dark .profile-avatar-box {
+  background: #10243b;
+  color: #e8edf5;
+}
+
+/* =====================================
+   التصميم الملكي لصندوق النشر والتعليقات
+   منتدى الصقر المغوار
+===================================== */
+
+.post-box {
+  background: linear-gradient(145deg, #102b4d, #071a32) !important;
+  color: #f5e7bd !important;
+  border: 1px solid #c9a44c !important;
+  border-top: 4px solid #e5bd61 !important;
+  border-radius: 20px !important;
+  padding: 25px !important;
+  box-shadow: 0 10px 28px rgba(5, 23, 48, .18) !important;
+}
+
+.post-box h2 {
+  color: #f3d47e !important;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.post-box input,
+.post-box textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px !important;
+  margin: 10px 0 !important;
+  border: 1px solid #d5b45f !important;
+  border-radius: 12px !important;
+  background: #f8fbff !important;
+  color: #142d4b !important;
+  font-size: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.post-box textarea {
+  min-height: 155px !important;
+  line-height: 1.9;
+  resize: vertical;
+}
+
+.post-box input:focus,
+.post-box textarea:focus {
+  outline: none;
+  border-color: #f0c75e !important;
+  box-shadow: 0 0 0 3px rgba(229, 189, 97, .2);
+}
+
+.post-box input[type="file"] {
+  background: #142f50 !important;
+  color: #f5dfaa !important;
+}
+
+.post-box button[type="submit"] {
+  display: block;
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #f4d47d;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f8df98, #d9a52e);
+  color: #172c48;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 5px 15px #0003;
+  transition: transform .2s, filter .2s;
+}
+
+.post-box button[type="submit"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+#message {
+  color: #f0d58e;
+  text-align: center;
+  font-weight: bold;
+  line-height: 1.8;
+}
+
+#posts > .post {
+  border: 1px solid #d8c18a !important;
+  border-right: 5px solid #c49a3a !important;
+  border-radius: 18px !important;
+  padding: 22px !important;
+  margin-bottom: 22px !important;
+  box-shadow: 0 7px 22px rgba(16, 43, 77, .10) !important;
+}
+
+#posts > .post h3 {
+  color: #123c6b !important;
+  font-size: 21px;
+  border-bottom: 1px solid #e7d7ae;
+  padding-bottom: 12px;
+}
+
+#posts > .post p {
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.comment-section {
+  margin-top: 22px !important;
+  padding: 18px !important;
+  background: linear-gradient(145deg, #edf3fb, #f9f7ef) !important;
+  border: 1px solid #d7bd7b !important;
+  border-radius: 15px !important;
+}
+
+.comment-section h4 {
+  color: #153e69 !important;
+  font-size: 17px;
+  border-bottom: 2px solid #d4aa4b !important;
+  padding-bottom: 12px;
+}
+
+.comment-item {
+  background: #fff !important;
+  border: 1px solid #e1e6ee !important;
+  border-right: 4px solid #c49a3a !important;
+  border-radius: 12px !important;
+  padding: 13px 15px !important;
+  margin: 12px 0 !important;
+  line-height: 1.9;
+  box-shadow: 0 3px 10px #102b4d0d !important;
+}
+
+.comment-author {
+  color: #104477 !important;
+  font-weight: 800 !important;
+}
+
+.comment-date {
+  color: #7a8492 !important;
+  font-size: 12px;
+}
+
+.comment-section form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.comment-section form input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #c6d3e3;
+  border-radius: 11px;
+  background: #fff;
+  color: #17365e;
+  font: inherit;
+}
+
+.comment-section form button {
+  background: linear-gradient(135deg, #174c88, #092747) !important;
+  color: #f5d77e !important;
+  border: 1px solid #c9a44c;
+  border-radius: 11px;
+  padding: 12px 19px;
+}
+
+#posts > .post button {
+  transition: transform .2s, filter .2s;
+}
+
+#posts > .post button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+/* توافق مع الهواتف */
+@media (max-width: 600px) {
+  .post-box {
+    padding: 17px !important;
+    border-radius: 15px !important;
+  }
+
+  #posts > .post {
+    padding: 15px !important;
+  }
+
+  .comment-section {
+    padding: 12px !important;
+  }
+
+  .comment-section form {
+    flex-direction: column;
+  }
+
+  .comment-section form button {
+    width: 100%;
+  }
+}
+
+/* توافق مع المظهر الليلي */
+body.theme-dark .post-box {
+  background: linear-gradient(145deg, #102b4d, #071a32) !important;
+  color: #f5e7bd !important;
+}
+
+body.theme-dark #posts > .post {
+  background: #10243b !important;
+  color: #e8edf5 !important;
+  border-color: #b89548 !important;
+}
+
+body.theme-dark #posts > .post h3 {
+  color: #f3d47e !important;
+}
+
+body.theme-dark .comment-section {
+  background: #0c2038 !important;
+  border-color: #b89548 !important;
+}
+
+body.theme-dark .comment-section h4 {
+  color: #f3d47e !important;
+}
+
+body.theme-dark .comment-item {
+  background: #162e49 !important;
+  color: #edf3fc !important;
+  border-color: #b89548 !important;
+}
+
+body.theme-dark .comment-author {
+  color: #f3d47e !important;
+}
+
+/* اللمسات الملكية النهائية لبطاقات المواضيع */
+#posts > .post {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff, #f2f6fc) !important;
+  border: 1px solid #d7bd7b !important;
+  border-right: 6px solid #c49a3a !important;
+  border-radius: 20px !important;
+  padding: 25px !important;
+  box-shadow: 0 9px 25px rgba(10, 35, 65, .12) !important;
+}
+
+#posts > .post h3 {
+  color: #12365f !important;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.7;
+  padding: 0 0 14px;
+  margin-bottom: 17px;
+  border-bottom: 2px solid #e4cf98;
+}
+
+#posts > .post > p {
+  color: #344b65 !important;
+  font-size: 16px;
+  line-height: 2.1;
+  margin: 14px 0;
+}
+
+#posts > .post > small {
+  display: inline-flex;
+  align-items: center;
+  background: #edf2f9;
+  color: #25476c !important;
+  border: 1px solid #d9e1ed;
+  border-radius: 20px;
+  padding: 7px 12px;
+  margin: 7px 4px;
+  font-size: 13px;
+}
+
+#posts > .post > img.inline-avatar {
+  display: inline-block;
+  width: 43px;
+  height: 43px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #d3ad50;
+  vertical-align: middle;
+  margin: 8px;
+}
+
+#posts > .post > button {
+  border: 1px solid #c9a44c !important;
+  border-radius: 12px !important;
+  padding: 11px 20px !important;
+  font-weight: bold;
+  box-shadow: 0 4px 10px #102b4d20;
+}
+
+#posts > .post > small:last-child {
+  color: #795b20 !important;
+  background: #fbf5e6;
+  border-color: #ead9ae;
+}
+
+body.theme-dark #posts > .post {
+  background: linear-gradient(145deg, #142e4b, #0b1d33) !important;
+  border-color: #b89548 !important;
+  color: #edf3fc !important;
+}
+
+body.theme-dark #posts > .post h3 {
+  color: #f3d47e !important;
+  border-bottom-color: #8d7138;
+}
+
+body.theme-dark #posts > .post > p {
+  color: #e0e9f5 !important;
+}
+
+body.theme-dark #posts > .post > small {
+  background: #203b59;
+  color: #f1d98f !important;
+  border-color: #806a3c;
+}
+
+body.theme-dark #posts > .post > small:last-child {
+  background: #302a1b;
+  color: #f3d47e !important;
+}
+
+@media (max-width: 600px) {
+  #posts > .post {
+    padding: 16px !important;
+    border-radius: 15px !important;
+  }
+
+  #posts > .post h3 {
+    font-size: 19px;
+  }
+}
+
+/* شريط معلومات صاحب الموضوع */
+.post-author-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 12px 0 18px;
+  background: linear-gradient(135deg, #edf3fb, #fbf6e9);
+  border: 1px solid #d6bd7c;
+  border-radius: 13px;
+}
+
+.post-author-bar .post-author,
+.post-author-bar .post-date {
+  display: inline-flex;
+  align-items: center;
+  color: #23466b !important;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.post-author-bar .inline-avatar {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  object-fit: cover;
+  border: 2px solid #d6ad4c;
+  border-radius: 50%;
+  margin: 0 !important;
+}
+
+body.theme-dark .post-author-bar {
+  background: linear-gradient(135deg, #193653, #10243b);
+  border-color: #b89548;
+}
+
+body.theme-dark .post-author-bar .post-author,
+body.theme-dark .post-author-bar .post-date {
+  color: #f3d47e !important;
+}
+
+@media (max-width: 600px) {
+  .post-author-bar {
+    justify-content: flex-start;
+    padding: 10px;
+  }
+}
+
+/* اللمسات الملكية النهائية لقسم التعليقات */
+#posts > .post .comment-section {
+  background: linear-gradient(145deg, #eaf1fa, #fffaf0) !important;
+  border: 1px solid #c9a653 !important;
+  border-radius: 17px !important;
+  padding: 18px !important;
+  box-shadow: inset 0 1px 5px rgba(30, 55, 85, .06);
+}
+
+#posts > .post .comment-section h4 {
+  color: #173d68 !important;
+  font-size: 17px;
+  font-weight: 800;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #d5ad52 !important;
+}
+
+#posts > .post .comment-item {
+  background: #ffffff !important;
+  border: 1px solid #e2d6b9 !important;
+  border-right: 5px solid #c49a3a !important;
+  border-radius: 13px !important;
+  padding: 14px 16px !important;
+  margin: 13px 0 !important;
+  color: #263e59 !important;
+  line-height: 2;
+  box-shadow: 0 4px 12px rgba(20, 45, 75, .07) !important;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#posts > .post .comment-author {
+  color: #174b7d !important;
+  font-weight: 800 !important;
+}
+
+#posts > .post .comment-date {
+  color: #8792a0 !important;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+#posts > .post .comment-section form input {
+  background: #fff !important;
+  border: 1px solid #d4bd83 !important;
+  border-radius: 12px !important;
+  color: #17365e !important;
+  padding: 13px !important;
+}
+
+#posts > .post .comment-section form input:focus {
+  outline: 2px solid #d5ad52;
+  border-color: #b58a32 !important;
+}
+
+#posts > .post .comment-section form button {
+  background: linear-gradient(135deg, #d9b65e, #b78b32) !important;
+  color: #172e4b !important;
+  border: 1px solid #a77d2b !important;
+  border-radius: 12px !important;
+  font-weight: 800;
+  padding: 12px 20px !important;
+}
+
+body.theme-dark #posts > .post .comment-section {
+  background: linear-gradient(145deg, #102b49, #0b1d32) !important;
+  border-color: #b89548 !important;
+}
+
+body.theme-dark #posts > .post .comment-section h4 {
+  color: #f3d47e !important;
+}
+
+body.theme-dark #posts > .post .comment-item {
+  background: #193653 !important;
+  color: #edf3fc !important;
+  border-color: #b89548 !important;
+}
+
+body.theme-dark #posts > .post .comment-author {
+  color: #f3d47e !important;
+}
+
+body.theme-dark #posts > .post .comment-date {
+  color: #bdc9d8 !important;
+}
+
+body.theme-dark #posts > .post .comment-section form input {
+  background: #10243b !important;
+  color: #fff !important;
+  border-color: #b89548 !important;
+}
+
+/* الهوية الملكية النهائية للإشعارات */
+.notification-card {
+  background: linear-gradient(145deg, #102f52, #174c78) !important;
+  border: 1px solid #d5b45e !important;
+  border-radius: 17px !important;
+  padding: 16px !important;
+  box-shadow: 0 7px 20px rgba(8, 30, 55, .18) !important;
+}
+
+.notification-card h3 {
+  color: #f5d77e !important;
+  font-weight: 800;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #c9a44c;
+}
+
+#notifications {
+  background: linear-gradient(145deg, #102b49, #0b2038) !important;
+  border: 1px solid #c9a44c !important;
+  border-radius: 15px !important;
+  padding: 15px !important;
+}
+
+#notificationsList {
+  color: #f5e7bd !important;
+  line-height: 2.1;
+}
+
+#notificationsList p,
+#notificationsList div {
+  background: linear-gradient(120deg, #193c5e, #214c70) !important;
+  color: #ffffff !important;
+  border: 1px solid #8e743d !important;
+  border-right: 5px solid #d5ad52 !important;
+  border-radius: 12px !important;
+  padding: 13px 15px !important;
+  margin: 10px 0 !important;
+  box-shadow: 0 3px 9px #0002;
+  overflow-wrap: anywhere;
+}
+
+#notificationsList strong {
+  color: #f5d77e !important;
+  font-weight: 800;
+}
+
+#notificationsButton {
+  background: linear-gradient(135deg, #f5d77e, #c49a3a) !important;
+  color: #102b49 !important;
+  border: 1px solid #a77d2b !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-weight: 800;
+  transition: transform .2s, filter .2s;
+}
+
+#notificationsButton:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+body.theme-dark .notification-card,
+body.theme-dark #notifications {
+  background: linear-gradient(145deg, #091a2d, #102b49) !important;
+  border-color: #b89548 !important;
+}
+
+@media (max-width: 600px) {
+  .notification-card {
+    padding: 12px !important;
+  }
+
+  #notifications {
+    padding: 10px !important;
+  }
+
+  #notificationsList p,
+  #notificationsList div {
+    padding: 11px !important;
+  }
+}
+
+/* اللمسات الملكية النهائية لأيقونات البنر */
+.royal-side-icons a,
+.royal-side-icons button {
+  background: linear-gradient(145deg, #102f52, #061a32) !important;
+  border: 1px solid #e0bd68 !important;
+  border-radius: 14px !important;
+  color: #ffe39a !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, .35),
+    inset 0 1px 5px rgba(255, 255, 255, .12),
+    0 0 8px rgba(213, 180, 94, .15) !important;
+  transition: all .25s ease !important;
+}
+
+.royal-side-icons a:hover,
+.royal-side-icons button:hover {
+  background: linear-gradient(145deg, #f5d77e, #bd9137) !important;
+  color: #102b49 !important;
+  border-color: #fff0b5 !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 0 16px rgba(245, 215, 126, .55) !important;
+}
+
+@media (max-width: 600px) {
+  .royal-side-icons a,
+  .royal-side-icons button {
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .4) !important;
+  }
+}
+
+/* وميض ذهبي عند الوصول إلى الأقسام */
+@keyframes royalTargetFlash {
+  0%, 100% {
+    outline-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+  25%, 70% {
+    outline-color: #f5d77e;
+    box-shadow: 0 0 22px rgba(245, 215, 126, .85);
+  }
+}
+
+.royal-flash {
+  outline: 3px solid #f5d77e !important;
+  outline-offset: 4px;
+  animation: royalTargetFlash 1.2s ease-in-out 2;
+  border-radius: 14px;
+}
+
+/* وميض ملكي قوي وواضح */
+@keyframes royalTargetFlash {
+  0%, 100% {
+    outline: 3px solid #d5ad52;
+    box-shadow: 0 0 8px 3px rgba(245, 215, 126, .45);
+    filter: brightness(1);
+  }
+  25%, 75% {
+    outline: 4px solid #fff0a8;
+    box-shadow:
+      0 0 15px 6px rgba(255, 215, 90, .9),
+      0 0 35px 12px rgba(245, 180, 35, .65),
+      inset 0 0 15px rgba(255, 230, 150, .25);
+    filter: brightness(1.3);
+  }
+  50% {
+    outline: 3px solid #f5d77e;
+    box-shadow: 0 0 22px 9px rgba(245, 190, 55, .8);
+    filter: brightness(1.15);
+  }
+}
+
+.royal-flash {
+  outline: 3px solid #f5d77e !important;
+  outline-offset: 5px;
+  animation: royalTargetFlash .65s ease-in-out 4 !important;
+  border-radius: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+/* بطاقة الملف الشخصي الملكية */
+#member > h2 {
+  padding: 18px;
+  margin: 18px auto;
+  max-width: 650px;
+  color: #f5d77e !important;
+  background: linear-gradient(145deg, #102f52, #061a32);
+  border: 1px solid #d5b45e;
+  border-top: 4px solid #e0bd68;
+  border-radius: 16px;
+  box-shadow: 0 7px 20px rgba(5, 23, 48, .25);
+  text-align: center;
+}
+
+#memberName {
+  color: #ffe39a !important;
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(245, 215, 126, .35);
+}
+
+.profile-avatar-box {
+  max-width: 390px !important;
+  padding: 22px !important;
+  background: linear-gradient(145deg, #102f52, #071a30) !important;
+  color: #f5e7bd !important;
+  border: 1px solid #d5b45e !important;
+  border-top: 4px solid #e0bd68 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 9px 25px rgba(5, 23, 48, .3) !important;
+}
+
+.profile-avatar-box h3 {
+  color: #f5d77e !important;
+  margin-top: 0;
+}
+
+#currentAvatar {
+  width: 125px !important;
+  height: 125px !important;
+  border: 4px solid #e0bd68 !important;
+  padding: 3px;
+  background: linear-gradient(145deg, #f5d77e, #8e6825);
+  box-shadow:
+    0 0 12px rgba(245, 215, 126, .45),
+    0 0 25px rgba(213, 173, 82, .2) !important;
+}
+
+.profile-avatar-box button {
+  background: linear-gradient(135deg, #f5d77e, #bd9137) !important;
+  color: #102b49 !important;
+  border: 1px solid #e0bd68 !important;
+  border-radius: 11px !important;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .profile-avatar-box {
+    margin: 14px 8px !important;
+    padding: 16px !important;
+  }
+
+  #member > h2 {
+    margin: 14px 8px;
+    padding: 14px;
+  }
+}
+
+/* عدادات الزوار - الهوية الملكية الذهبية والزرقاء */
+#visitorCounters {
+  position: absolute;
+  left: 14px;
+  top: 100%;
+  z-index: 4;
+  width: 175px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  direction: rtl;
+  margin-top: 12px;
+}
+
+.visitor-counter {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 10px;
+  text-align: center;
+  color: #ffe8a6;
+  background: linear-gradient(145deg, #174875, #082541 65%, #03152b);
+  border: 1px solid #e2bd68;
+  border-radius: 16px;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, .35),
+    inset 0 1px 8px rgba(255, 255, 255, .10),
+    inset 0 -3px 10px rgba(0, 0, 0, .25);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.visitor-counter:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 9px 22px rgba(0, 0, 0, .4),
+    0 0 12px rgba(226, 189, 104, .25),
+    inset 0 1px 8px rgba(255, 255, 255, .12);
+}
+
+.visitor-counter span {
+  display: block;
+  color: #f5d77e;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.7;
+  text-shadow: 0 1px 4px #0008;
+}
+
+.visitor-counter strong {
+  display: block;
+  margin-top: 8px;
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(245, 189, 53, .65);
+}
+
+@media (max-width: 600px) {
+  #visitorCounters {
+    position: absolute;
+    left: 6px;
+    top: 100%;
+    width: 175px;
+    margin: 10px 0 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .visitor-counter {
+    flex: 1;
+    padding: 11px 5px;
+    border-radius: 13px;
+  }
+
+  .visitor-counter span {
+    font-size: 12px;
+  }
+
+  .visitor-counter strong {
+    font-size: 24px;
+  }
+}
+
+/* شريط الترحيب الملكي */
+.royal-welcome-strip {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: 12px auto;
+  padding: 13px 8px;
+  box-sizing: border-box;
+  direction: rtl;
+  text-align: center;
+  background: linear-gradient(110deg, #03152b, #164775, #03152b);
+  border-top: 2px solid #d9b45b;
+  border-bottom: 2px solid #d9b45b;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+
+.royal-welcome-text {
+  display: inline-block;
+  width: max-content;
+  white-space: nowrap;
+  color: #ffe39a;
+  font-size: 17px;
+  font-weight: bold;
+  line-height: 1.8;
+  text-shadow: 0 0 9px rgba(245, 189, 53, .65);
+  animation: royalTicker 12s linear infinite;
+  position: relative;
+  right: 100%;
+}
+
+@keyframes royalTicker {
+  from {
+    right: 100%;
+  }
+  to {
+    right: -100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .royal-welcome-strip {
+    margin: 9px auto;
+    padding: 10px 5px;
+  }
+
+  .royal-welcome-text {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-welcome-text {
+    animation: none;
+  }
+}
+
+/* مربع البحث الملكي عن المواضيع */
+.posts-search-box {
+  width: 100%;
+  max-width: 650px;
+  margin: 15px auto 22px;
+  padding: 5px;
+  box-sizing: border-box;
+  direction: rtl;
+  border: 1px solid #d9b45b;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #061d38, #164775);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, .18);
+}
+
+#postSearch {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  box-sizing: border-box;
+  border: 1px solid #d9b45b;
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  color: #173451;
+  font-size: 16px;
+  text-align: right;
+  direction: rtl;
+}
+
+#postSearch:focus {
+  border-color: #f5bd35;
+  box-shadow: 0 0 0 3px rgba(245, 189, 53, .2);
+}
+
+#postSearch::placeholder {
+  color: #718096;
+}
+
+#posts article.post[hidden] {
+  display: none !important;
+}
+
+#postSearchEmpty {
+  padding: 15px;
+  text-align: center;
+  color: #a66b00;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .posts-search-box {
+    margin: 12px auto 18px;
+  }
+
+  #postSearch {
+    font-size: 15px;
+    padding: 12px;
+  }
+}
+
+
+/* تحسين توافق لوحة الإعدادات مع الشاشات الصغيرة */
+.royal-settings-panel {
+  box-sizing: border-box;
+  width: min(230px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 600px) {
+  .royal-settings-panel {
+    top: 8px;
+    left: 8px;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .royal-settings-panel button {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+}
+
+/* منع تجاوز الحقول حدود البطاقات على جميع الأجهزة */
+.post-box input,
+.post-box textarea,
+#guest input,
+#posts input,
+.comment-section input {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+#member,
+.posts-area,
+.forum-sidebar,
+.post-box,
+.post,
+.sidebar-card,
+#posts {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -59,13 +59,70 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+app.get('/api/visitors', async (req, res) => {
+  try {
+    req.session.visitorTracked = true;
+    const visitorId = req.sessionID;
+
+    await pgPool.query(`
+      CREATE TABLE IF NOT EXISTS visitor_presence (
+        visitor_id TEXT PRIMARY KEY,
+        last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+
+    await pgPool.query(`
+      CREATE TABLE IF NOT EXISTS visitor_visits (
+        visitor_id TEXT PRIMARY KEY,
+        first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+
+    await pgPool.query(
+      'INSERT INTO visitor_presence (visitor_id, last_seen) VALUES ($1, NOW()) ON CONFLICT (visitor_id) DO UPDATE SET last_seen = NOW()',
+      [visitorId]
+    );
+
+    await pgPool.query(
+      'INSERT INTO visitor_visits (visitor_id) VALUES ($1) ON CONFLICT (visitor_id) DO NOTHING',
+      [visitorId]
+    );
+
+    await pgPool.query(
+      "DELETE FROM visitor_presence WHERE last_seen < NOW() - INTERVAL '1 day'"
+    );
+
+    const online = await pgPool.query(
+      "SELECT COUNT(*) FROM visitor_presence WHERE last_seen > NOW() - INTERVAL '2 minutes'"
+    );
+
+    const total = await pgPool.query(
+      'SELECT COUNT(*) FROM visitor_visits'
+    );
+
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      online: Number(online.rows[0].count),
+      total: Number(total.rows[0].count)
+    });
+  } catch (error) {
+    console.error('Visitor counter error:', error.message);
+    res.status(500).json({ message: 'تعذر تحميل عدّادات الزوار' });
+  }
+});
+
 app.post('/api/register', async (req, res) => {
   try {
     const username = String(req.body.username || '').trim();
+    const displayName = String(req.body.display_name || '').trim();
     const password = String(req.body.password || '');
 
     if (username.length < 3 || username.length > 30) {
       return res.status(400).json({message:'اسم المستخدم يجب أن يكون بين 3 و30 حرفاً'});
+    }
+
+    if (displayName.length < 2 || displayName.length > 30) {
+      return res.status(400).json({message:'الاسم الظاهر يجب أن يكون بين حرفين و30 حرفاً'});
     }
 
     if (password.length < 8) {
@@ -87,6 +144,7 @@ app.post('/api/register', async (req, res) => {
 
     const { error } = await supabase.from('profiles').insert({
       username,
+      display_name: displayName,
       password_salt: salt,
       password_hash: hash
     });
@@ -136,8 +194,22 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-app.get('/api/me', (req, res) => {
-  res.json({username:req.session.username || null});
+app.get('/api/me', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.json({username: null, avatar_url: null});
+    }
+
+    const profile = await getProfile(req.session.username);
+    res.json({
+      username: profile.username,
+      display_name: profile.display_name || null,
+      avatar_url: profile.avatar_url || null
+    });
+  } catch (error) {
+    console.error('Profile error:', error.message);
+    res.status(500).json({message: 'تعذر تحميل بيانات العضو'});
+  }
 });
 
 app.post('/api/logout', (req, res) => {
@@ -149,7 +221,7 @@ app.post('/api/logout', (req, res) => {
 async function getProfile(username) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id,username')
+    .select('id,username,display_name,avatar_url')
     .eq('username', username)
     .single();
 
@@ -168,7 +240,7 @@ app.get('/api/posts', async (req, res) => {
 
     const { data: profiles, error: profilesError } = await supabase
       .from('profiles')
-      .select('id,username');
+      .select('id,username,display_name,avatar_url');
 
     if (profilesError) throw profilesError;
 
@@ -185,11 +257,18 @@ app.get('/api/posts', async (req, res) => {
 
     if (likesError) throw likesError;
 
-    const names = Object.fromEntries(profiles.map(p => [p.id, p.username]));
+    const currentProfile = profiles.find(
+      profile => profile.username === req.session.username
+    );
+
+    const names = Object.fromEntries(profiles.map(p => [p.id, p.display_name || 'عضو']));
+    const avatars = Object.fromEntries(profiles.map(p => [p.id, p.avatar_url || null]));
 
     const result = posts.map(post => ({
       id: post.id,
+      canDelete: Boolean(currentProfile && post.user_id === currentProfile.id),
       username: names[post.user_id] || 'عضو',
+      avatar: avatars[post.user_id] || null,
       title: post.title,
       content: post.content,
       image: post.image_url,
@@ -202,6 +281,7 @@ app.get('/api/posts', async (req, res) => {
         .map(c => ({
           id: c.id,
           username: names[c.user_id] || 'عضو',
+          avatar: avatars[c.user_id] || null,
           content: c.content,
           date: c.created_at
         }))
@@ -289,6 +369,101 @@ app.post('/api/posts', upload.single('image'), async (req, res) => {
 
     console.error('Create post error:', error.message);
     res.status(500).json({message:'تعذر نشر الموضوع'});
+  }
+});
+
+app.post('/api/profile/avatar', upload.single('avatar'), async (req, res) => {
+  console.log('وصل طلب رفع الصورة');
+  let uploadedPath = null;
+
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message: 'سجل الدخول أولاً'});
+    }
+
+    if (!req.file) {
+      return res.status(400).json({message: 'اختر صورة أولاً'});
+    }
+
+    const profile = await getProfile(req.session.username);
+
+    const extensions = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/gif': '.gif',
+      'image/webp': '.webp'
+    };
+
+    uploadedPath = 'avatars/' + crypto.randomUUID() +
+      extensions[req.file.mimetype];
+
+    const {error: uploadError} = await supabase.storage
+      .from('forum-images')
+      .upload(uploadedPath, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const {data: publicData} = supabase.storage
+      .from('forum-images')
+      .getPublicUrl(uploadedPath);
+
+    const avatarUrl = publicData.publicUrl;
+
+    const {error: updateError} = await supabase
+      .from('profiles')
+      .update({avatar_url: avatarUrl})
+      .eq('id', profile.id);
+
+    if (updateError) throw updateError;
+
+    res.json({
+      message: 'تم حفظ الصورة الشخصية بنجاح',
+      avatar_url: avatarUrl
+    });
+  } catch (error) {
+    if (uploadedPath) {
+      await supabase.storage.from('forum-images').remove([uploadedPath]);
+    }
+
+    console.error('Avatar upload error:', error.message);
+    res.status(500).json({message: 'تعذر حفظ الصورة الشخصية'});
+  }
+});
+
+
+app.patch('/api/profile/display-name', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message: 'سجل الدخول أولاً'});
+    }
+
+    const displayName = String(req.body.display_name || '').trim();
+
+    if (displayName.length < 2 || displayName.length > 30) {
+      return res.status(400).json({
+        message: 'الاسم الظاهر يجب أن يكون بين حرفين و30 حرفاً'
+      });
+    }
+
+    const profile = await getProfile(req.session.username);
+
+    const {error} = await supabase
+      .from('profiles')
+      .update({display_name: displayName})
+      .eq('id', profile.id);
+
+    if (error) throw error;
+
+    res.json({
+      message: 'تم تحديث اسمك الظاهر بنجاح',
+      display_name: displayName
+    });
+  } catch (error) {
+    console.error('Display name update error:', error.message);
+    res.status(500).json({message: 'تعذر تحديث الاسم الظاهر'});
   }
 });
 
@@ -420,6 +595,91 @@ app.post('/api/posts/:id/comments', async (req, res) => {
   } catch (error) {
     console.error('Comment error:', error.message);
     res.status(500).json({message:'تعذر إضافة التعليق'});
+  }
+});
+
+
+app.delete('/api/posts/:id', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message:'سجل الدخول أولاً'});
+    }
+
+    const profile = await getProfile(req.session.username);
+
+    const {data: post, error: postError} = await supabase
+      .from('posts')
+      .select('id,user_id,image_url')
+      .eq('id', req.params.id)
+      .single();
+
+    if (postError || !post) {
+      return res.status(404).json({message:'الموضوع غير موجود'});
+    }
+
+    if (post.user_id !== profile.id) {
+      return res.status(403).json({message:'لا يمكنك حذف موضوع لا تملكه'});
+    }
+
+    const {error: commentsError} = await supabase
+      .from('comments')
+      .delete()
+      .eq('post_id', post.id);
+
+    if (commentsError) throw commentsError;
+
+    const {error: likesError} = await supabase
+      .from('likes')
+      .delete()
+      .eq('post_id', post.id);
+
+    if (likesError) throw likesError;
+
+    const {error: notificationsError} = await supabase
+      .from('notifications')
+      .delete()
+      .eq('post_id', post.id);
+
+    if (notificationsError) throw notificationsError;
+
+    const {error: deleteError} = await supabase
+      .from('posts')
+      .delete()
+      .eq('id', post.id)
+      .eq('user_id', profile.id);
+
+    if (deleteError) throw deleteError;
+
+    if (post.image_url) {
+      try {
+        const imageUrl = new URL(post.image_url);
+        const marker = '/storage/v1/object/public/forum-images/';
+        const index = imageUrl.pathname.indexOf(marker);
+
+        if (index !== -1) {
+          const imagePath = decodeURIComponent(
+            imageUrl.pathname.slice(index + marker.length)
+          );
+
+          if (imagePath) {
+            const {error: imageError} = await supabase.storage
+              .from('forum-images')
+              .remove([imagePath]);
+
+            if (imageError) {
+              console.warn('Post image cleanup warning:', imageError.message);
+            }
+          }
+        }
+      } catch (imageError) {
+        console.warn('Post image cleanup warning:', imageError.message);
+      }
+    }
+
+    res.json({message:'تم حذف الموضوع بنجاح'});
+  } catch (error) {
+    console.error('Delete post error:', error.message);
+    res.status(500).json({message:'تعذر حذف الموضوع'});
   }
 });
 

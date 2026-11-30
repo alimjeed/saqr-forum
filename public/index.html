@@ -10,10 +10,27 @@
 <body>
 
 <header class="header" id="top">
-  <div class="brand-mark">🦅</div>
-  <h1>الصقر المغوار</h1>
-  <p>منتدى المعرفة والأصدقاء</p>
-  <div class="header-slogan">⭐ معاً .. نرتقي بالمعرفة ونبني صداقات أجمل ⭐</div>
+  <div class="royal-banner-wrap">
+    <img
+      src="/royal-banner.png"
+      alt="الصقر المغوار - منتدى المعرفة والأصدقاء"
+      class="royal-banner-image"
+    >
+    <div class="royal-side-icons">
+      <a href="#top" title="الرئيسية" aria-label="الرئيسية">👑</a>
+      <button type="button" id="bannerNotifications" title="الإشعارات" aria-label="الإشعارات">🔔</button>
+      <a href="#member" title="الملف الشخصي" aria-label="الملف الشخصي">👤</a>
+      <button type="button" id="bannerSettings" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+    </div>
+
+    <div class="royal-settings-panel" id="royalSettingsPanel" hidden>
+      <h3>⚙️ إعدادات المنتدى</h3>
+      <p>🦅 الصقر المغوار</p>
+      <p>منتدى المعرفة والأصدقاء</p>
+      <button type="button" id="themeToggle">🌙 المظهر الليلي</button>
+      <button type="button" id="closeSettings">إغلاق</button>
+    </div>
+  </div>
 </header>
 
 <nav class="main-nav">
@@ -22,6 +39,23 @@
   <a href="#posts">📚 مواضيع الأعضاء</a>
   <a href="#notifications">🔔 الإشعارات</a>
 </nav>
+
+<div class="royal-welcome-strip">
+  <div class="royal-welcome-text">
+    🦅 أهلاً بفرسان الصقر المغوار — بيت المعرفة والأصدقاء 👑
+  </div>
+</div>
+
+<aside id="visitorCounters" aria-label="إحصائيات الزوار">
+  <div class="visitor-counter visitor-online">
+    <span>🟡 المتصلون الآن</span>
+    <strong id="onlineVisitors">0</strong>
+  </div>
+  <div class="visitor-counter visitor-total">
+    <span>🏆 إجمالي الزوار</span>
+    <strong id="totalVisitors">0</strong>
+  </div>
+</aside>
 
 <main class="welcome">
 
@@ -40,7 +74,8 @@
 
 <h2>إنشاء حساب جديد</h2>
 <form id="registerForm">
-<input name="username" placeholder="اسم المستخدم" required>
+<input name="display_name" placeholder="الاسم الظاهر للأعضاء" minlength="2" maxlength="30" required>
+<input name="username" placeholder="اسم المستخدم لتسجيل الدخول" required>
 <input name="password" type="password" placeholder="كلمة المرور - 8 أحرف على الأقل" required>
 <button type="submit">إنشاء الحساب</button>
 </form>
@@ -51,6 +86,39 @@
 
 <div id="member" hidden>
 <h2>أهلاً بك يا <span id="memberName"></span> 🦅</h2>
+
+<div class="profile-avatar-box">
+  <h3>✏️ تغيير اسمي الظاهر</h3>
+  <form id="displayNameForm">
+    <input
+      type="text"
+      id="displayNameInput"
+      name="display_name"
+      placeholder="اكتب الاسم الذي سيظهر للأعضاء"
+      minlength="2"
+      maxlength="30"
+      required
+    >
+    <button type="submit">حفظ الاسم الظاهر</button>
+  </form>
+  <p id="displayNameMessage"></p>
+</div>
+
+<div class="profile-avatar-box">
+  <h3>🖼️ صورتي الشخصية</h3>
+  <img id="currentAvatar" alt="الصورة الشخصية" hidden>
+  <form id="avatarForm">
+    <input
+      type="file"
+      id="avatarFile"
+      name="avatar"
+      accept="image/jpeg,image/png,image/gif,image/webp"
+      required
+    >
+    <button type="submit">حفظ الصورة الشخصية</button>
+  </form>
+  <p id="avatarMessage"></p>
+</div>
 
 <aside class="forum-sidebar">
   <div class="sidebar-card">
@@ -85,6 +153,15 @@
 </section>
 
 <h2>📚 مواضيع الأعضاء</h2>
+<div class="posts-search-box">
+  <input
+    type="search"
+    id="postSearch"
+    placeholder="🔎 ابحث عن موضوع أو عضو..."
+    aria-label="البحث في المواضيع"
+    autocomplete="off"
+  >
+</div>
 <div id="posts">جاري تحميل المواضيع...</div>
 </div>
 
@@ -145,6 +222,71 @@ async function loadNotifications() {
   }
 }
 
+function flashElement(element) {
+  if (!element) return;
+
+  element.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+
+  element.classList.remove('royal-flash');
+  void element.offsetWidth;
+  element.classList.add('royal-flash');
+
+  element.addEventListener('animationend', () => {
+    element.classList.remove('royal-flash');
+  }, { once: true });
+}
+
+document.querySelector('.royal-side-icons a[href="#top"]')
+  .addEventListener('click', () => {
+    flashElement(document.querySelector('.header'));
+  });
+
+document.querySelector('.royal-side-icons a[href="#member"]')
+  .addEventListener('click', (event) => {
+    const member = document.getElementById('member');
+
+    if (member.hidden) {
+      event.preventDefault();
+      flashElement(document.getElementById('guest'));
+    } else {
+      flashElement(member);
+    }
+  });
+
+const settingsPanel = document.getElementById('royalSettingsPanel');
+
+document.getElementById('bannerSettings').addEventListener('click', () => {
+  settingsPanel.hidden = !settingsPanel.hidden;
+
+  if (!settingsPanel.hidden) {
+    flashElement(settingsPanel);
+  }
+});
+
+document.getElementById('closeSettings').addEventListener('click', () => {
+  settingsPanel.hidden = true;
+});
+
+document.getElementById('themeToggle').addEventListener('click', (event) => {
+  document.body.classList.toggle('theme-dark');
+  event.currentTarget.textContent =
+    document.body.classList.contains('theme-dark')
+      ? '☀️ المظهر الفاتح'
+      : '🌙 المظهر الليلي';
+});
+
+document.getElementById('bannerNotifications').addEventListener('click', () => {
+  document.getElementById('notificationsButton').click();
+
+  const panel = document.getElementById('notifications');
+  if (!panel.hidden) {
+    flashElement(panel);
+  }
+});
+
 document.getElementById('notificationsButton').addEventListener('click', async () => {
   const panel = document.getElementById('notifications');
   panel.hidden = !panel.hidden;
@@ -176,13 +318,113 @@ async function checkLogin() {
     document.getElementById('member').hidden = !data.username;
 
     if (data.username) {
-      document.getElementById('memberName').textContent = data.username;
+      document.getElementById('memberName').textContent = data.display_name || 'عضو';
+      document.getElementById('displayNameInput').value = data.display_name || '';
+
+      const avatar = document.getElementById('currentAvatar');
+      if (data.avatar_url) {
+        avatar.src = data.avatar_url;
+        avatar.hidden = false;
+      } else {
+        avatar.removeAttribute('src');
+        avatar.hidden = true;
+      }
       loadPosts();
     }
   } catch {
     message.textContent = 'تعذر الاتصال بالسيرفر';
   }
 }
+
+
+document.getElementById('displayNameForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const input = document.getElementById('displayNameInput');
+  const status = document.getElementById('displayNameMessage');
+  const button = e.target.querySelector('button[type="submit"]');
+  const displayName = input.value.trim();
+
+  if (displayName.length < 2 || displayName.length > 30) {
+    status.textContent = 'الاسم يجب أن يكون بين حرفين و30 حرفاً';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'جاري حفظ الاسم...';
+
+  try {
+    const response = await fetch('/api/profile/display-name', {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({display_name: displayName})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      status.textContent = result.message || 'تعذر تحديث الاسم';
+      return;
+    }
+
+    document.getElementById('memberName').textContent = result.display_name;
+    input.value = result.display_name;
+    status.textContent = result.message;
+    await loadPosts();
+  } catch (error) {
+    console.error('Display name update failed:', error);
+    status.textContent = 'تعذر الاتصال بالسيرفر';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('avatarForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const fileInput = document.getElementById('avatarFile');
+  const status = document.getElementById('avatarMessage');
+  const button = e.target.querySelector('button[type="submit"]');
+
+  if (!fileInput.files.length) {
+    status.textContent = 'اختر صورة أولاً';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('avatar', fileInput.files[0]);
+
+  button.disabled = true;
+  status.textContent = 'جاري رفع الصورة...';
+
+  try {
+    const response = await fetch('/api/profile/avatar', {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      status.textContent = result.message || 'تعذر حفظ الصورة';
+      return;
+    }
+
+    const avatar = document.getElementById('currentAvatar');
+    avatar.src = result.avatar_url;
+    avatar.hidden = false;
+
+    status.textContent = result.message;
+    fileInput.value = '';
+
+    loadPosts();
+  } catch (error) {
+    console.error('Avatar upload failed:', error);
+    status.textContent = 'تفاصيل الخطأ: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function renderComments(post, box) {
   const section = document.createElement('section');
@@ -199,6 +441,16 @@ function renderComments(post, box) {
     const author = document.createElement('strong');
     author.className = 'comment-author';
     author.textContent = comment.username + ': ';
+
+    if (comment.avatar) {
+      const avatar = document.createElement('img');
+      avatar.className = 'inline-avatar';
+      avatar.src = comment.avatar;
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      item.appendChild(avatar);
+    }
+
     item.append(author, document.createTextNode(comment.content));
     const date = document.createElement('small');
     date.className = 'comment-date';
@@ -248,6 +500,37 @@ function renderComments(post, box) {
   box.appendChild(section);
 }
 
+function applyPostSearch() {
+  const input = document.getElementById('postSearch');
+  const area = document.getElementById('posts');
+  if (!input || !area) return;
+
+  const query = input.value.trim().toLocaleLowerCase('ar');
+  const cards = area.querySelectorAll('article.post');
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const matches = (card.dataset.searchText || '').includes(query);
+    card.hidden = !matches;
+    if (matches) visibleCount++;
+  });
+
+  let emptyMessage = document.getElementById('postSearchEmpty');
+
+  if (cards.length && visibleCount === 0) {
+    if (!emptyMessage) {
+      emptyMessage = document.createElement('p');
+      emptyMessage.id = 'postSearchEmpty';
+      emptyMessage.textContent = 'لا توجد مواضيع مطابقة لبحثك 🔎';
+      area.appendChild(emptyMessage);
+    }
+  } else if (emptyMessage) {
+    emptyMessage.remove();
+  }
+}
+
+document.getElementById('postSearch').addEventListener('input', applyPostSearch);
+
 async function loadPosts() {
   const area = document.getElementById('posts');
   try {
@@ -264,12 +547,79 @@ async function loadPosts() {
     posts.forEach(post => {
       const box = document.createElement('article');
       box.className = 'post';
+      box.dataset.searchText = [
+        post.title || '',
+        post.content || '',
+        post.username || ''
+      ].join(' ').toLocaleLowerCase('ar');
 
       const title = document.createElement('h3');
       title.textContent = post.title;
 
+      const authorBar = document.createElement('div');
+      authorBar.className = 'post-author-bar';
+
+      const author = document.createElement('small');
+      author.className = 'post-author';
+      author.textContent = 'بواسطة: ' + post.username;
+
+      if (post.avatar) {
+        const avatar = document.createElement('img');
+        avatar.className = 'inline-avatar';
+        avatar.src = post.avatar;
+        avatar.alt = '';
+        avatar.loading = 'lazy';
+        authorBar.appendChild(avatar);
+      }
+
+      const date = document.createElement('small');
+      date.className = 'post-date';
+      date.textContent = '📅 ' + new Date(post.date).toLocaleString('ar-IQ');
+
+      authorBar.append(author, date);
+
+      if (post.canDelete) {
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'post-delete-button';
+        deleteButton.textContent = '🗑️ حذف';
+        deleteButton.setAttribute('aria-label', 'حذف الموضوع');
+
+        deleteButton.addEventListener('click', async () => {
+          if (!confirm('هل أنت متأكد من حذف هذا الموضوع؟ لا يمكن التراجع عن الحذف.')) {
+            return;
+          }
+
+          deleteButton.disabled = true;
+
+          try {
+            const response = await fetch(
+              '/api/posts/' + encodeURIComponent(post.id),
+              {method: 'DELETE'}
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              alert(result.message || 'تعذر حذف الموضوع');
+              deleteButton.disabled = false;
+              return;
+            }
+
+            await loadPosts();
+          } catch {
+            alert('تعذر الاتصال بالسيرفر أثناء الحذف');
+            deleteButton.disabled = false;
+          }
+        });
+
+        authorBar.appendChild(deleteButton);
+      }
+
       const content = document.createElement('p');
       content.textContent = post.content;
+
+      box.append(title, authorBar, content);
 
       if (post.image) {
         const image = document.createElement('img');
@@ -280,12 +630,6 @@ async function loadPosts() {
         image.style.marginTop = '10px';
         box.appendChild(image);
       }
-
-      const author = document.createElement('small');
-      author.textContent = 'بواسطة: ' + post.username;
-
-      const date = document.createElement('p');
-      date.textContent = new Date(post.date).toLocaleString('ar-IQ');
 
       if (!Array.isArray(post.likes)) post.likes = [];
 
@@ -308,10 +652,12 @@ async function loadPosts() {
         ? 'أعجب بهذا الموضوع: ' + post.likes.join('، ')
         : 'لا توجد إعجابات بعد';
 
-      box.append(title, content, author, date, likeButton, likesNames);
+      box.append(likeButton, likesNames);
       renderComments(post, box);
       area.appendChild(box);
     });
+
+    applyPostSearch();
   } catch {
     area.textContent = 'تعذر تحميل المواضيع';
   }
@@ -377,6 +723,25 @@ document.getElementById('registerForm').addEventListener('submit', e => {
   e.preventDefault();
   authSubmit(e.target, '/api/register');
 });
+
+async function refreshVisitorCounters() {
+  try {
+    const response = await fetch('/api/visitors', {
+      cache: 'no-store'
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+    document.getElementById('onlineVisitors').textContent = data.online;
+    document.getElementById('totalVisitors').textContent = data.total;
+  } catch (error) {
+    console.error('Visitor counters:', error);
+  }
+}
+
+refreshVisitorCounters();
+setInterval(refreshVisitorCounters, 30000);
 
 checkLogin();
 </script>
