@@ -815,7 +815,26 @@ refreshVisitorCounters();
 setInterval(refreshVisitorCounters, 30000);
 
 checkLogin();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const backToTop = document.getElementById('backToTop');
+
+  window.addEventListener('scroll', () => {
+    backToTop.hidden = window.scrollY < 300;
+  }, {passive: true});
+
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  });
+});
+
 </script>
+
+
+<button id="backToTop" type="button" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى الأعلى" hidden>⬆️</button>
 
 </body>
 </html>

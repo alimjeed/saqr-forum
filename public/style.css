@@ -2239,3 +2239,37 @@ main.welcome > *,
     border-radius: 12px;
   }
 }
+
+
+/* زر العودة إلى أعلى الصفحة */
+#backToTop {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 9999;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #f5d77e;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f8df98, #c99525);
+  color: #173451;
+  font-size: 23px;
+  font-weight: bold;
+  box-shadow: 0 4px 14px #0005;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+#backToTop:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 18px #0006;
+}
+
+@media (max-width: 600px) {
+  #backToTop {
+    right: 12px;
+    bottom: 16px;
+    width: 43px;
+    height: 43px;
+  }
+}
