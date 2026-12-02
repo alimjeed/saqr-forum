@@ -221,7 +221,8 @@ app.get('/api/me', async (req, res) => {
     res.json({
       username: profile.username,
       display_name: profile.display_name || null,
-      avatar_url: profile.avatar_url || null
+      avatar_url: profile.avatar_url || null,
+      is_admin: isAdmin(req)
     });
   } catch (error) {
     console.error('Profile error:', error.message);
@@ -245,6 +246,13 @@ app.post('/api/logout', (req, res) => {
     res.json({message:'تم تسجيل الخروج'});
   });
 });
+
+function isAdmin(req) {
+  const adminUsername = String(process.env.ADMIN_USERNAME || '').trim().toLowerCase();
+  const currentUsername = String(req.session.username || '').trim().toLowerCase();
+
+  return Boolean(adminUsername && currentUsername && currentUsername === adminUsername);
+}
 
 async function getProfile(username) {
   const { data, error } = await supabase
@@ -905,6 +913,136 @@ app.patch('/api/notifications/read', async (req, res) => {
   } catch (error) {
     console.error('Mark notifications read error:', error.message);
     res.status(500).json({message:'تعذر تحديث الإشعارات'});
+  }
+});
+
+
+// مكتبة فيديوهات الصقر المغوار
+
+app.get('/api/video-library', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('video_library')
+      .select('id,title,description,youtube_url,youtube_id,created_at')
+      .order('created_at', {ascending: false});
+
+    if (error) throw error;
+    res.json(data || []);
+  } catch (error) {
+    console.error('Video library error:', error.message);
+    res.status(500).json({message: 'تعذر تحميل مكتبة الفيديوهات'});
+  }
+});
+
+app.post('/api/video-library', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message: 'سجل الدخول أولاً'});
+    }
+
+    if (!isAdmin(req)) {
+      return res.status(403).json({message: 'هذه العملية خاصة بمدير الموقع'});
+    }
+
+    const title = String(req.body.title || '').trim();
+    const description = String(req.body.description || '').trim();
+    const youtubeInput = String(req.body.youtube_url || '').trim();
+
+    if (!title || !youtubeInput) {
+      return res.status(400).json({message: 'اكتب عنوان الفيديو ورابط YouTube'});
+    }
+
+    if (title.length > 150 || description.length > 2000) {
+      return res.status(400).json({message: 'العنوان أو الوصف أطول من الحد المسموح'});
+    }
+
+    const url = new URL(youtubeInput);
+    const allowedHosts = [
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com',
+      'youtu.be'
+    ];
+
+    if (!['http:', 'https:'].includes(url.protocol) ||
+        !allowedHosts.includes(url.hostname) ||
+        url.port) {
+      return res.status(400).json({message: 'رابط YouTube غير صالح'});
+    }
+
+    let youtubeId = '';
+
+    if (url.hostname === 'youtu.be') {
+      youtubeId = url.pathname.slice(1);
+    } else if (url.pathname === '/watch') {
+      youtubeId = url.searchParams.get('v') || '';
+    } else {
+      const match = url.pathname.match(
+        /^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/
+      );
+      if (match) youtubeId = match[1];
+    }
+
+    if (!/^[A-Za-z0-9_-]{11}$/.test(youtubeId)) {
+      return res.status(400).json({message: 'معرّف فيديو YouTube غير صالح'});
+    }
+
+    const profile = await getProfile(req.session.username);
+
+    const { data, error } = await supabase
+      .from('video_library')
+      .insert({
+        title,
+        description,
+        youtube_url: 'https://www.youtube.com/watch?v=' + youtubeId,
+        youtube_id: youtubeId,
+        created_by: profile.id
+      })
+      .select('id,title,description,youtube_url,youtube_id,created_at')
+      .single();
+
+    if (error) throw error;
+
+    res.json({message: 'تمت إضافة الفيديو إلى المكتبة', video: data});
+  } catch (error) {
+    console.error('Add library video error:', error.message);
+    res.status(500).json({message: 'تعذرت إضافة الفيديو'});
+  }
+});
+
+app.delete('/api/video-library/:id', async (req, res) => {
+  try {
+    if (!req.session.username) {
+      return res.status(401).json({message: 'سجل الدخول أولاً'});
+    }
+
+    if (!isAdmin(req)) {
+      return res.status(403).json({message: 'حذف الفيديوهات خاص بمدير الموقع'});
+    }
+
+    const id = String(req.params.id || '');
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      return res.status(400).json({message: 'معرّف الفيديو غير صالح'});
+    }
+
+    const { data, error } = await supabase
+      .from('video_library')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      return res.status(404).json({message: 'الفيديو غير موجود'});
+    }
+
+    res.json({message: 'تم حذف الفيديو من المكتبة'});
+  } catch (error) {
+    console.error('Delete library video error:', error.message);
+    res.status(500).json({message: 'تعذر حذف الفيديو'});
   }
 });
 

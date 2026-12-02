@@ -175,6 +175,28 @@
 <button class="btn login" id="logout">تسجيل الخروج</button>
 </div>
 
+
+<section class="post-box video-library" id="videoLibrary">
+  <h2>🎬 مكتبة فيديوهات الصقر المغوار</h2>
+  <p>شاهد الفيديوهات والشروحات المنشورة في مكتبة المنتدى.</p>
+
+  <div id="adminVideoFormBox" hidden>
+    <h3>➕ إضافة فيديو جديد</h3>
+    <form id="videoLibraryForm">
+      <input type="text" id="libraryVideoTitle"
+        placeholder="عنوان الفيديو" maxlength="150" required>
+      <textarea id="libraryVideoDescription"
+        placeholder="وصف الفيديو (اختياري)" maxlength="2000"></textarea>
+      <input type="url" id="libraryVideoUrl"
+        placeholder="رابط فيديو YouTube" required>
+      <button type="submit">نشر في المكتبة</button>
+    </form>
+    <p id="videoLibraryMessage"></p>
+  </div>
+
+  <div id="videoLibraryList">جاري تحميل مكتبة الفيديوهات...</div>
+</section>
+
 </main>
 
 <script>
@@ -323,6 +345,8 @@ async function checkLogin() {
 
     document.getElementById('guest').hidden = !!data.username;
     document.getElementById('member').hidden = !data.username;
+    document.getElementById('adminVideoFormBox').hidden = !data.is_admin;
+    await loadVideoLibrary();
 
     if (data.username) {
       document.getElementById('memberName').textContent = data.display_name || 'عضو';
@@ -793,6 +817,109 @@ document.getElementById('loginForm').addEventListener('submit', e => {
 document.getElementById('registerForm').addEventListener('submit', e => {
   e.preventDefault();
   authSubmit(e.target, '/api/register');
+});
+
+
+async function loadVideoLibrary() {
+  const list = document.getElementById('videoLibraryList');
+  list.textContent = 'جاري تحميل مكتبة الفيديوهات...';
+
+  try {
+    const response = await fetch('/api/video-library');
+    if (!response.ok) throw new Error('تعذر تحميل المكتبة');
+
+    const videos = await response.json();
+    list.replaceChildren();
+
+    if (!videos.length) {
+      list.textContent = 'لا توجد فيديوهات منشورة حالياً.';
+      return;
+    }
+
+    videos.forEach(video => {
+      const item = document.createElement('article');
+      item.className = 'library-video-item';
+
+      const title = document.createElement('h3');
+      title.textContent = video.title;
+
+      const description = document.createElement('p');
+      description.textContent = video.description || '';
+
+      item.append(title, description);
+
+      if (/^[A-Za-z0-9_-]{11}$/.test(video.youtube_id)) {
+        const frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + video.youtube_id;
+        frame.title = video.title;
+        frame.loading = 'lazy';
+        frame.allowFullscreen = true;
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        item.appendChild(frame);
+      }
+
+      if (!document.getElementById('adminVideoFormBox').hidden) {
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = '🗑️ حذف الفيديو';
+
+        deleteButton.addEventListener('click', async () => {
+          if (!confirm('هل تريد حذف هذا الفيديو من المكتبة؟')) return;
+
+          const result = await fetch('/api/video-library/' + encodeURIComponent(video.id), {
+            method: 'DELETE'
+          });
+
+          const data = await result.json();
+          if (!result.ok) {
+            alert(data.message || 'تعذر حذف الفيديو');
+            return;
+          }
+
+          await loadVideoLibrary();
+        });
+
+        item.appendChild(deleteButton);
+      }
+
+      list.appendChild(item);
+    });
+  } catch (error) {
+    list.textContent = 'تعذر تحميل مكتبة الفيديوهات.';
+    console.error('Video library:', error);
+  }
+}
+
+document.getElementById('videoLibraryForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const status = document.getElementById('videoLibraryMessage');
+  const button = e.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'جاري نشر الفيديو...';
+
+  try {
+    const response = await fetch('/api/video-library', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        title: document.getElementById('libraryVideoTitle').value.trim(),
+        description: document.getElementById('libraryVideoDescription').value.trim(),
+        youtube_url: document.getElementById('libraryVideoUrl').value.trim()
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'تعذرت إضافة الفيديو');
+
+    status.textContent = data.message;
+    e.target.reset();
+    await loadVideoLibrary();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 
 async function refreshVisitorCounters() {
