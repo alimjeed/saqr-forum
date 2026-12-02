@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
+app.set('trust proxy', 1);
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -50,6 +51,7 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
+    secure: 'auto',
     sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000
   }
@@ -186,7 +188,22 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({message:'اسم المستخدم أو كلمة المرور غير صحيحة'});
     }
 
+    await new Promise((resolve, reject) => {
+      req.session.regenerate(err => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
+
     req.session.username = user.username;
+
+    await new Promise((resolve, reject) => {
+      req.session.save(err => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
+
     res.json({message:'أهلاً بك في منتدى الصقر المغوار!'});
   } catch (error) {
     console.error('Login error:', error.message);
@@ -213,7 +230,18 @@ app.get('/api/me', async (req, res) => {
 });
 
 app.post('/api/logout', (req, res) => {
-  req.session.destroy(() => {
+  req.session.destroy(err => {
+    if (err) {
+      return res.status(500).json({message:'تعذر تسجيل الخروج'});
+    }
+
+    res.clearCookie('connect.sid', {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: req.secure
+    });
+
     res.json({message:'تم تسجيل الخروج'});
   });
 });
