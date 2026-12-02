@@ -146,6 +146,13 @@
 <input name="title" placeholder="عنوان الموضوع" maxlength="120" required>
 <textarea name="content" placeholder="اكتب مشاركتك هنا..." maxlength="10000" required></textarea>
 <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
+<small>الصور: الحد الأقصى 5 ميغابايت</small>
+
+<label for="postVideo">🎬 إرفاق فيديو من الهاتف (MP4 أو WebM، حتى 50 ميغابايت)</label>
+<input type="file" id="postVideo" name="video" accept="video/mp4,video/webm">
+
+<label for="youtubeUrl">▶️ أو رابط فيديو YouTube</label>
+<input type="url" id="youtubeUrl" name="youtube_url" placeholder="https://www.youtube.com/watch?v=...">
 
 <button type="submit">نشر الموضوع</button>
 </form>
@@ -629,6 +636,70 @@ async function loadPosts() {
         image.style.borderRadius = '12px';
         image.style.marginTop = '10px';
         box.appendChild(image);
+      }
+
+      if (post.video) {
+        const video = document.createElement('video');
+        video.src = post.video;
+        video.controls = true;
+        video.preload = 'metadata';
+        video.playsInline = true;
+        video.style.display = 'block';
+        video.style.width = '100%';
+        video.style.maxWidth = '100%';
+        video.style.maxHeight = '420px';
+        video.style.borderRadius = '12px';
+        video.style.marginTop = '12px';
+        box.appendChild(video);
+      }
+
+      if (post.youtube) {
+        try {
+          const youtubeUrl = new URL(post.youtube);
+          const allowedHosts = [
+            'youtube.com',
+            'www.youtube.com',
+            'm.youtube.com',
+            'youtu.be'
+          ];
+
+          let videoId = '';
+
+          if (['http:', 'https:'].includes(youtubeUrl.protocol) &&
+              allowedHosts.includes(youtubeUrl.hostname) &&
+              !youtubeUrl.port) {
+            if (youtubeUrl.hostname === 'youtu.be') {
+              videoId = youtubeUrl.pathname.slice(1);
+            } else if (youtubeUrl.pathname === '/watch') {
+              videoId = youtubeUrl.searchParams.get('v') || '';
+            } else {
+              const match = youtubeUrl.pathname.match(
+                /^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/
+              );
+              if (match) videoId = match[1];
+            }
+          }
+
+          if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+            const frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId;
+            frame.title = 'فيديو YouTube';
+            frame.loading = 'lazy';
+            frame.allowFullscreen = true;
+            frame.referrerPolicy = 'strict-origin-when-cross-origin';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.style.display = 'block';
+            frame.style.width = '100%';
+            frame.style.maxWidth = '100%';
+            frame.style.aspectRatio = '16 / 9';
+            frame.style.border = '0';
+            frame.style.borderRadius = '12px';
+            frame.style.marginTop = '12px';
+            box.appendChild(frame);
+          }
+        } catch (error) {
+          console.warn('تعذر عرض فيديو YouTube:', error);
+        }
       }
 
       if (!Array.isArray(post.likes)) post.likes = [];

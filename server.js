@@ -272,6 +272,8 @@ app.get('/api/posts', async (req, res) => {
       title: post.title,
       content: post.content,
       image: post.image_url,
+      video: post.video_url,
+      youtube: post.youtube_url,
       date: post.created_at,
       likes: likes
         .filter(l => l.post_id === post.id)
@@ -308,69 +310,187 @@ const upload = multer({
   }
 });
 
-app.post('/api/posts', upload.single('image'), async (req, res) => {
-  let uploadedPath = null;
+const postUpload = multer({
+  storage,
+  limits: {
+    fileSize: 50 * 1024 * 1024,
+    files: 2
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedImage = /^image\/(jpeg|png|gif|webp)$/.test(file.mimetype);
+    const allowedVideo = /^video\/(mp4|webm)$/.test(file.mimetype);
 
-  try {
+    if (allowedImage || allowedVideo) {
+      cb(null, true);
+    } else {
+      cb(new Error('يسمح بصور JPG وPNG وGIF وWebP وفيديو MP4 وWebM فقط'));
+    }
+  }
+});
+
+app.post('/api/posts',
+  (req, res, next) => {
     if (!req.session.username) {
       return res.status(401).json({message:'سجل الدخول أولاً'});
     }
+    next();
+  },
+  postUpload.fields([
+    {name: 'image', maxCount: 1},
+    {name: 'video', maxCount: 1}
+  ]),
+  (req, res, next) => {
+    req.file = req.files?.image?.[0] || null;
+    req.videoFile = req.files?.video?.[0] || null;
+    next();
+  },
+  async (req, res) => {
+    let uploadedImagePath = null;
+    let uploadedVideoPath = null;
 
-    const title = String(req.body.title || '').trim();
-    const content = String(req.body.content || '').trim();
+    try {
+      const title = String(req.body.title || '').trim();
+      const content = String(req.body.content || '').trim();
 
-    if (!title || !content) {
-      return res.status(400).json({message:'اكتب العنوان والمحتوى'});
+      if (!title || !content) {
+        return res.status(400).json({message:'اكتب العنوان والمحتوى'});
+      }
+
+      if (req.file && req.file.size > 5 * 1024 * 1024) {
+        return res.status(400).json({message:'حجم الصورة يجب ألا يتجاوز 5 ميغابايت'});
+      }
+
+      let youtube = null;
+      const youtubeInput = String(req.body.youtube_url || '').trim();
+
+      if (youtubeInput) {
+        try {
+          const url = new URL(youtubeInput);
+          const allowedHosts = [
+            'youtube.com',
+            'www.youtube.com',
+            'm.youtube.com',
+            'youtu.be'
+          ];
+
+          if (!['http:', 'https:'].includes(url.protocol) ||
+              !allowedHosts.includes(url.hostname) ||
+              url.port) {
+            throw new Error('رابط غير مسموح');
+          }
+
+          let videoId = '';
+
+          if (url.hostname === 'youtu.be') {
+            videoId = url.pathname.slice(1);
+          } else if (url.pathname === '/watch') {
+            videoId = url.searchParams.get('v') || '';
+          } else {
+            const match = url.pathname.match(
+              /^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/
+            );
+            if (match) videoId = match[1];
+          }
+
+          if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+            throw new Error('معرّف الفيديو غير صالح');
+          }
+
+          if (req.videoFile) {
+            return res.status(400).json({
+              message: 'اختر فيديو من الهاتف أو رابط YouTube، وليس الاثنين معاً'
+            });
+          }
+
+          youtube = 'https://www.youtube.com/watch?v=' + videoId;
+        } catch {
+          return res.status(400).json({
+            message: 'رابط YouTube غير صالح. تحقق من الرابط وحاول مجدداً'
+          });
+        }
+      }
+
+      const profile = await getProfile(req.session.username);
+      let image = null;
+      let video = null;
+
+      if (req.file) {
+        const extensions = {
+          'image/jpeg': '.jpg',
+          'image/png': '.png',
+          'image/gif': '.gif',
+          'image/webp': '.webp'
+        };
+
+        uploadedImagePath = crypto.randomUUID() + extensions[req.file.mimetype];
+
+        const {error: uploadError} = await supabase.storage
+          .from('forum-images')
+          .upload(uploadedImagePath, req.file.buffer, {
+            contentType: req.file.mimetype,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const {data: publicData} = supabase.storage
+          .from('forum-images')
+          .getPublicUrl(uploadedImagePath);
+
+        image = publicData.publicUrl;
+      }
+
+      if (req.videoFile) {
+        const videoExtensions = {
+          'video/mp4': '.mp4',
+          'video/webm': '.webm'
+        };
+
+        uploadedVideoPath = crypto.randomUUID() +
+          videoExtensions[req.videoFile.mimetype];
+
+        const {error: videoUploadError} = await supabase.storage
+          .from('forum-videos')
+          .upload(uploadedVideoPath, req.videoFile.buffer, {
+            contentType: req.videoFile.mimetype,
+            upsert: false
+          });
+
+        if (videoUploadError) throw videoUploadError;
+
+        const {data: videoPublicData} = supabase.storage
+          .from('forum-videos')
+          .getPublicUrl(uploadedVideoPath);
+
+        video = videoPublicData.publicUrl;
+      }
+
+      const {error} = await supabase.from('posts').insert({
+        user_id: profile.id,
+        title,
+        content,
+        image_url: image,
+        video_url: video,
+        youtube_url: youtube
+      });
+
+      if (error) throw error;
+
+      res.json({message:'تم نشر الموضوع بنجاح'});
+    } catch (error) {
+      if (uploadedImagePath) {
+        await supabase.storage.from('forum-images').remove([uploadedImagePath]);
+      }
+
+      if (uploadedVideoPath) {
+        await supabase.storage.from('forum-videos').remove([uploadedVideoPath]);
+      }
+
+      console.error('Create post error:', error.message);
+      res.status(500).json({message:'تعذر نشر الموضوع'});
     }
-
-    const profile = await getProfile(req.session.username);
-    let image = null;
-
-    if (req.file) {
-      const extensions = {
-        'image/jpeg': '.jpg',
-        'image/png': '.png',
-        'image/gif': '.gif',
-        'image/webp': '.webp'
-      };
-
-      uploadedPath = crypto.randomUUID() + extensions[req.file.mimetype];
-
-      const {error: uploadError} = await supabase.storage
-        .from('forum-images')
-        .upload(uploadedPath, req.file.buffer, {
-          contentType: req.file.mimetype,
-          upsert: false
-        });
-
-      if (uploadError) throw uploadError;
-
-      const {data: publicData} = supabase.storage
-        .from('forum-images')
-        .getPublicUrl(uploadedPath);
-
-      image = publicData.publicUrl;
-    }
-
-    const {error} = await supabase.from('posts').insert({
-      user_id: profile.id,
-      title,
-      content,
-      image_url: image
-    });
-
-    if (error) throw error;
-
-    res.json({message:'تم نشر الموضوع بنجاح'});
-  } catch (error) {
-    if (uploadedPath) {
-      await supabase.storage.from('forum-images').remove([uploadedPath]);
-    }
-
-    console.error('Create post error:', error.message);
-    res.status(500).json({message:'تعذر نشر الموضوع'});
   }
-});
+);
 
 app.post('/api/profile/avatar', upload.single('avatar'), async (req, res) => {
   console.log('وصل طلب رفع الصورة');
@@ -609,7 +729,7 @@ app.delete('/api/posts/:id', async (req, res) => {
 
     const {data: post, error: postError} = await supabase
       .from('posts')
-      .select('id,user_id,image_url')
+      .select('id,user_id,image_url,video_url')
       .eq('id', req.params.id)
       .single();
 
@@ -676,6 +796,32 @@ app.delete('/api/posts/:id', async (req, res) => {
       }
     }
 
+    if (post.video_url) {
+      try {
+        const videoUrl = new URL(post.video_url);
+        const marker = '/storage/v1/object/public/forum-videos/';
+        const index = videoUrl.pathname.indexOf(marker);
+
+        if (index !== -1) {
+          const videoPath = decodeURIComponent(
+            videoUrl.pathname.slice(index + marker.length)
+          );
+
+          if (videoPath) {
+            const {error: videoError} = await supabase.storage
+              .from('forum-videos')
+              .remove([videoPath]);
+
+            if (videoError) {
+              console.warn('Post video cleanup warning:', videoError.message);
+            }
+          }
+        }
+      } catch (videoError) {
+        console.warn('Post video cleanup warning:', videoError.message);
+      }
+    }
+
     res.json({message:'تم حذف الموضوع بنجاح'});
   } catch (error) {
     console.error('Delete post error:', error.message);
@@ -737,6 +883,22 @@ app.patch('/api/notifications/read', async (req, res) => {
 app.use((error, req, res, next) => {
   console.error('Server error:', error.message);
   if (res.headersSent) return next(error);
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({message:'حجم الملف أكبر من الحد المسموح'});
+    }
+
+    return res.status(400).json({message:'تعذر قبول الملف المرفق'});
+  }
+
+  if (
+    error.message === 'يسمح بملفات الصور فقط' ||
+    error.message === 'يسمح بصور JPG وPNG وGIF وWebP وفيديو MP4 وWebM فقط'
+  ) {
+    return res.status(400).json({message:error.message});
+  }
+
   res.status(500).json({message:'حدث خطأ في الخادم'});
 });
 
