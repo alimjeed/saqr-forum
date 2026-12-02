@@ -2394,3 +2394,42 @@ main.welcome > *,
     grid-template-columns: 1fr;
   }
 }
+
+/* تنسيق الردود على التعليقات */
+.comment-item {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.comment-reply {
+  margin: 10px 0 4px 28px;
+  padding: 10px;
+  border-right: 3px solid #c69b42;
+  border-radius: 8px;
+  background: rgba(198, 155, 66, 0.09);
+}
+
+.comment-reply-button {
+  margin: 8px 0;
+  padding: 6px 13px;
+  border: 1px solid #c69b42;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.comment-item form[hidden] {
+  display: none;
+}
+
+.comment-item form {
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .comment-reply {
+    margin-right: 12px;
+    margin-left: 0;
+  }
+}

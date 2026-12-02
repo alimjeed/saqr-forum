@@ -460,18 +460,17 @@ document.getElementById('avatarForm').addEventListener('submit', async e => {
 function renderComments(post, box) {
   const section = document.createElement('section');
   section.className = 'comment-section';
+
   const heading = document.createElement('h4');
   heading.textContent = '💬 التعليقات';
   section.appendChild(heading);
 
   const comments = Array.isArray(post.comments) ? post.comments : [];
+  const mainComments = comments.filter(c => !c.parent_comment_id);
 
-  comments.forEach(comment => {
-    const item = document.createElement('p');
-    item.className = 'comment-item';
-    const author = document.createElement('strong');
-    author.className = 'comment-author';
-    author.textContent = comment.username + ': ';
+  function createComment(comment, isReply = false) {
+    const item = document.createElement('div');
+    item.className = isReply ? 'comment-item comment-reply' : 'comment-item';
 
     if (comment.avatar) {
       const avatar = document.createElement('img');
@@ -482,12 +481,84 @@ function renderComments(post, box) {
       item.appendChild(avatar);
     }
 
-    item.append(author, document.createTextNode(comment.content));
+    const author = document.createElement('strong');
+    author.className = 'comment-author';
+    author.textContent = comment.username + ': ';
+
+    const content = document.createElement('span');
+    content.textContent = comment.content;
+    item.append(author, content);
+
     const date = document.createElement('small');
     date.className = 'comment-date';
     date.textContent = ' — ' + new Date(comment.date).toLocaleString('ar-IQ');
     item.appendChild(date);
-    section.appendChild(item);
+
+    const replyButton = document.createElement('button');
+    replyButton.type = 'button';
+    replyButton.textContent = '↩️ رد';
+    replyButton.className = 'comment-reply-button';
+
+    const replyForm = document.createElement('form');
+    replyForm.hidden = true;
+
+    const input = document.createElement('input');
+    input.name = 'content';
+    input.placeholder = 'اكتب ردك هنا...';
+    input.maxLength = 2000;
+    input.required = true;
+    input.style.cssText = 'width:100%;box-sizing:border-box;padding:10px;margin:8px 0;border-radius:8px';
+
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = 'إرسال الرد';
+
+    const status = document.createElement('small');
+    replyForm.append(input, send, status);
+
+    replyButton.addEventListener('click', () => {
+      replyForm.hidden = !replyForm.hidden;
+      if (!replyForm.hidden) input.focus();
+    });
+
+    replyForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      send.disabled = true;
+      status.textContent = 'جاري إرسال الرد...';
+
+      try {
+        const response = await fetch('/api/posts/' + encodeURIComponent(post.id) + '/comments', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({
+            content: input.value,
+            parent_comment_id: comment.id
+          })
+        });
+
+        const data = await response.json();
+        status.textContent = data.message || 'تعذر إرسال الرد';
+
+        if (response.ok) await loadPosts();
+      } catch {
+        status.textContent = 'تعذر الاتصال بالسيرفر';
+      } finally {
+        send.disabled = false;
+      }
+    });
+
+    if (!isReply) {
+      item.append(replyButton, replyForm);
+
+      const replies = comments.filter(c => c.parent_comment_id === comment.id);
+      replies.forEach(reply => item.appendChild(createComment(reply, true)));
+    }
+
+    return item;
+  }
+
+  mainComments.forEach(comment => {
+    section.appendChild(createComment(comment));
   });
 
   const form = document.createElement('form');

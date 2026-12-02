@@ -318,6 +318,7 @@ app.get('/api/posts', async (req, res) => {
         .filter(c => c.post_id === post.id)
         .map(c => ({
           id: c.id,
+          parent_comment_id: c.parent_comment_id || null,
           username: names[c.user_id] || 'عضو',
           avatar: avatars[c.user_id] || null,
           content: c.content,
@@ -712,9 +713,16 @@ app.post('/api/posts/:id/comments', async (req, res) => {
     }
 
     const content = String(req.body.content || '').trim();
+    const parentCommentId = req.body.parent_comment_id
+      ? String(req.body.parent_comment_id).trim()
+      : null;
 
     if (!content || content.length > 2000) {
       return res.status(400).json({message:'اكتب تعليقاً لا يتجاوز 2000 حرف'});
+    }
+
+    if (parentCommentId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parentCommentId)) {
+      return res.status(400).json({message:'معرّف التعليق غير صالح'});
     }
 
     const profile = await getProfile(req.session.username);
@@ -729,10 +737,28 @@ app.post('/api/posts/:id/comments', async (req, res) => {
       return res.status(404).json({message:'الموضوع غير موجود'});
     }
 
+    if (parentCommentId) {
+      const { data: parent, error: parentError } = await supabase
+        .from('comments')
+        .select('id,parent_comment_id')
+        .eq('id', parentCommentId)
+        .eq('post_id', post.id)
+        .single();
+
+      if (parentError || !parent) {
+        return res.status(404).json({message:'التعليق الأصلي غير موجود'});
+      }
+
+      if (parent.parent_comment_id) {
+        return res.status(400).json({message:'يمكن الرد على التعليق الأصلي فقط'});
+      }
+    }
+
     const { error } = await supabase.from('comments').insert({
       post_id: post.id,
       user_id: profile.id,
-      content
+      content,
+      parent_comment_id: parentCommentId
     });
 
     if (error) throw error;
@@ -747,7 +773,7 @@ app.post('/api/posts/:id/comments', async (req, res) => {
 
     await addNotification(owner.username, req.session.username, post.id, 'comment');
 
-    res.json({message:'تم إضافة التعليق بنجاح'});
+    res.json({message: parentCommentId ? 'تم إرسال الرد بنجاح' : 'تم إضافة التعليق بنجاح'});
   } catch (error) {
     console.error('Comment error:', error.message);
     res.status(500).json({message:'تعذر إضافة التعليق'});
